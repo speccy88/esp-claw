@@ -1,0 +1,10 @@
+############################################################################
+# apps/examples/rlcdlvgl/Make.defs
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+############################################################################
+
+ifneq ($(CONFIG_EXAMPLES_RLCDLVGL),)
+CONFIGURED_APPS += $(APPDIR)/examples/rlcdlvgl
+endif

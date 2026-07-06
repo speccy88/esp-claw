@@ -1,0 +1,29 @@
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+menuconfig EXAMPLES_RLCDLVGL
+	tristate "ESP32-S3-RLCD LVGL proof screen"
+	default n
+	depends on GRAPHICS_LVGL && LV_USE_NUTTX && LV_USE_NUTTX_LCD
+	depends on LV_USE_BAR && LV_USE_LABEL
+	---help---
+		Enable a small custom LVGL proof screen for the Waveshare
+		ESP32-S3-RLCD-4.2 board.  This is not an LVGL demo bundle.
+
+if EXAMPLES_RLCDLVGL
+
+config EXAMPLES_RLCDLVGL_PROGNAME
+	string "Program name"
+	default "rlcdlvgl"
+
+config EXAMPLES_RLCDLVGL_PRIORITY
+	int "rlcdlvgl task priority"
+	default 100
+
+config EXAMPLES_RLCDLVGL_STACKSIZE
+	int "rlcdlvgl stack size"
+	default 16384
+
+endif # EXAMPLES_RLCDLVGL

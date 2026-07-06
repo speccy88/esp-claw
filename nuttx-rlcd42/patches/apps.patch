@@ -1,0 +1,1123 @@
+diff --git a/graphics/lvgl/Makefile b/graphics/lvgl/Makefile
+index ce9ad6b7f..713b3d27a 100644
+--- a/graphics/lvgl/Makefile
++++ b/graphics/lvgl/Makefile
+@@ -29,6 +29,392 @@ LVGL_DIR_NAME = lvgl
+ 
+ -include ./lvgl/lvgl.mk
+ 
++define LVGL_FILTER_OUT_DIR
++CSRCS := $(filter-out $(LVGL_PATH)/$(1)/%,$(CSRCS))
++CXXSRCS := $(filter-out $(LVGL_PATH)/$(1)/%,$(CXXSRCS))
++ASRCS := $(filter-out $(LVGL_PATH)/$(1)/%,$(ASRCS))
++endef
++
++define LVGL_FILTER_OUT_FILE
++CSRCS := $(filter-out $(LVGL_PATH)/$(1),$(CSRCS))
++CXXSRCS := $(filter-out $(LVGL_PATH)/$(1),$(CXXSRCS))
++ASRCS := $(filter-out $(LVGL_PATH)/$(1),$(ASRCS))
++endef
++
++ifeq ($(CONFIG_LV_BUILD_EXAMPLES),)
++$(eval $(call LVGL_FILTER_OUT_DIR,examples))
++endif
++
++LVGL_ENABLED_DEMOS := \
++  $(CONFIG_LV_USE_DEMO_WIDGETS) \
++  $(CONFIG_LV_USE_DEMO_KEYPAD_AND_ENCODER) \
++  $(CONFIG_LV_USE_DEMO_BENCHMARK) \
++  $(CONFIG_LV_USE_DEMO_RENDER) \
++  $(CONFIG_LV_USE_DEMO_SCROLL) \
++  $(CONFIG_LV_USE_DEMO_STRESS) \
++  $(CONFIG_LV_USE_DEMO_TRANSFORM) \
++  $(CONFIG_LV_USE_DEMO_MUSIC) \
++  $(CONFIG_LV_USE_DEMO_FLEX_LAYOUT) \
++  $(CONFIG_LV_USE_DEMO_MULTILANG) \
++  $(CONFIG_LV_USE_DEMO_VECTOR_GRAPHIC)
++
++ifeq ($(filter y,$(LVGL_ENABLED_DEMOS)),)
++$(eval $(call LVGL_FILTER_OUT_DIR,demos))
++endif
++
++ifeq ($(CONFIG_LV_USE_DRAW_SW),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/sw))
++endif
++
++ifeq ($(CONFIG_LV_DRAW_SW_ASM_HELIUM),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/sw/blend/helium))
++endif
++
++ifeq ($(CONFIG_LV_DRAW_SW_ASM_NEON),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/sw/blend/neon))
++endif
++
++ifeq ($(CONFIG_LV_USE_DRAW_PXP),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/nxp/pxp))
++endif
++
++ifeq ($(CONFIG_LV_USE_DRAW_VGLITE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/nxp/vglite))
++endif
++
++ifeq ($(CONFIG_LV_USE_DRAW_DAVE2D),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/renesas/dave2d))
++endif
++
++ifeq ($(CONFIG_LV_USE_DRAW_SDL),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/sdl))
++endif
++
++ifeq ($(CONFIG_LV_USE_DRAW_VG_LITE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/draw/vg_lite))
++endif
++
++ifeq ($(CONFIG_LV_USE_LINUX_DRM),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/drm))
++endif
++
++ifeq ($(CONFIG_LV_USE_LINUX_FBDEV),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/fb))
++endif
++
++ifeq ($(CONFIG_LV_USE_ILI9341),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/ili9341))
++endif
++
++ifeq ($(CONFIG_LV_USE_GENERIC_MIPI),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/lcd))
++endif
++
++ifeq ($(CONFIG_LV_USE_RENESAS_GLCDC),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/renesas_glcdc))
++endif
++
++ifeq ($(CONFIG_LV_USE_ST7735),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/st7735))
++endif
++
++ifeq ($(CONFIG_LV_USE_ST7789),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/st7789))
++endif
++
++ifeq ($(CONFIG_LV_USE_ST7796),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/st7796))
++endif
++
++ifeq ($(CONFIG_LV_USE_TFT_ESPI),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/display/tft_espi))
++endif
++
++ifeq ($(CONFIG_LV_USE_EVDEV),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/evdev))
++endif
++
++ifeq ($(CONFIG_LV_USE_OPENGLES),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/glfw))
++endif
++
++ifeq ($(CONFIG_LV_USE_LIBINPUT),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/libinput))
++endif
++
++ifeq ($(CONFIG_LV_USE_NUTTX),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/nuttx))
++else
++ifeq ($(CONFIG_LV_USE_NUTTX_LCD),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/drivers/nuttx/lv_nuttx_lcd.c))
++endif
++ifeq ($(CONFIG_LV_USE_NUTTX_LIBUV),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/drivers/nuttx/lv_nuttx_libuv.c))
++endif
++ifeq ($(CONFIG_LV_USE_NUTTX_TOUCHSCREEN),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/drivers/nuttx/lv_nuttx_touchscreen.c))
++endif
++endif
++
++ifeq ($(CONFIG_LV_USE_QNX),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/qnx))
++endif
++
++ifeq ($(CONFIG_LV_USE_SDL),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/sdl))
++endif
++
++ifeq ($(CONFIG_LV_USE_WAYLAND),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/wayland))
++endif
++
++ifeq ($(CONFIG_LV_OS_WINDOWS),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/windows))
++endif
++
++ifeq ($(CONFIG_LV_USE_X11),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/drivers/x11))
++endif
++
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_8),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_8.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_10),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_10.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_12),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_12.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_14),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_14.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_16),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_16.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_18),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_18.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_20),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_20.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_22),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_22.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_24),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_24.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_26),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_26.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_28),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_28.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_30),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_30.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_32),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_32.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_34),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_34.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_36),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_36.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_38),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_38.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_40),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_40.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_42),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_42.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_44),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_44.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_46),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_46.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_48),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_48.c))
++endif
++ifeq ($(CONFIG_LV_FONT_MONTSERRAT_28_COMPRESSED),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_montserrat_28_compressed.c))
++endif
++ifeq ($(CONFIG_LV_FONT_DEJAVU_16_PERSIAN_HEBREW),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_dejavu_16_persian_hebrew.c))
++endif
++ifeq ($(CONFIG_LV_FONT_SIMSUN_14_CJK),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_simsun_14_cjk.c))
++endif
++ifeq ($(CONFIG_LV_FONT_SIMSUN_16_CJK),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_simsun_16_cjk.c))
++endif
++ifeq ($(CONFIG_LV_FONT_UNSCII_8),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_unscii_8.c))
++endif
++ifeq ($(CONFIG_LV_FONT_UNSCII_16),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/font/lv_font_unscii_16.c))
++endif
++
++ifeq ($(CONFIG_LV_USE_FS_STDIO),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_stdio.c))
++endif
++ifeq ($(CONFIG_LV_USE_FS_POSIX),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_posix.c))
++endif
++ifeq ($(CONFIG_LV_USE_FS_WIN32),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_win32.c))
++endif
++ifeq ($(CONFIG_LV_USE_FS_FATFS),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_fatfs.c))
++endif
++ifeq ($(CONFIG_LV_USE_FS_MEMFS),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_memfs.c))
++endif
++ifeq ($(CONFIG_LV_USE_FS_LITTLEFS),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_littlefs.c))
++endif
++ifeq ($(CONFIG_LV_USE_FS_ARDUINO_ESP_LITTLEFS),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_arduino_esp_littlefs.cpp))
++endif
++ifeq ($(CONFIG_LV_USE_FS_ARDUINO_SD),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/libs/fsdrv/lv_fs_arduino_sd.cpp))
++endif
++
++ifeq ($(CONFIG_LV_USE_BARCODE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/barcode))
++endif
++ifeq ($(CONFIG_LV_USE_BMP),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/bmp))
++endif
++ifeq ($(CONFIG_LV_USE_FFMPEG),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/ffmpeg))
++endif
++ifeq ($(CONFIG_LV_USE_FREETYPE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/freetype))
++endif
++ifeq ($(CONFIG_LV_USE_GIF),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/gif))
++endif
++ifeq ($(CONFIG_LV_USE_LIBJPEG_TURBO),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/libjpeg_turbo))
++endif
++ifeq ($(CONFIG_LV_USE_LIBPNG),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/libpng))
++endif
++ifeq ($(CONFIG_LV_USE_LODEPNG),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/lodepng))
++endif
++ifeq ($(CONFIG_LV_USE_LZ4),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/lz4))
++endif
++ifeq ($(CONFIG_LV_USE_QRCODE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/qrcode))
++endif
++ifeq ($(CONFIG_LV_USE_RLE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/rle))
++endif
++ifeq ($(CONFIG_LV_USE_RLOTTIE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/rlottie))
++endif
++ifeq ($(CONFIG_LV_USE_THORVG),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/thorvg))
++endif
++ifeq ($(CONFIG_LV_USE_TINY_TTF),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/tiny_ttf))
++endif
++ifeq ($(CONFIG_LV_USE_TJPGD),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/libs/tjpgd))
++endif
++
++ifeq ($(CONFIG_LV_OS_CMSIS_RTOS2),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/osal/lv_cmsis_rtos2.c))
++endif
++ifeq ($(CONFIG_LV_OS_FREERTOS),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/osal/lv_freertos.c))
++endif
++ifeq ($(CONFIG_LV_OS_MQX),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/osal/lv_mqx.c))
++endif
++ifeq ($(CONFIG_LV_OS_NONE),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/osal/lv_os_none.c))
++endif
++ifeq ($(CONFIG_LV_OS_PTHREAD),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/osal/lv_pthread.c))
++endif
++ifeq ($(CONFIG_LV_OS_RTTHREAD),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/osal/lv_rtthread.c))
++endif
++ifeq ($(CONFIG_LV_OS_WINDOWS),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/osal/lv_windows.c))
++endif
++
++ifeq ($(filter y,$(CONFIG_LV_USE_BUILTIN_MALLOC) $(CONFIG_LV_USE_BUILTIN_STRING) $(CONFIG_LV_USE_BUILTIN_SPRINTF)),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/stdlib/builtin))
++endif
++ifeq ($(filter y,$(CONFIG_LV_USE_CLIB_MALLOC) $(CONFIG_LV_USE_CLIB_STRING) $(CONFIG_LV_USE_CLIB_SPRINTF)),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/stdlib/clib))
++endif
++ifeq ($(CONFIG_LV_USE_MICROPYTHON_MALLOC),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/stdlib/micropython))
++endif
++ifeq ($(CONFIG_LV_USE_RTTHREAD_MALLOC),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/stdlib/rtthread))
++endif
++
++ifeq ($(CONFIG_LV_USE_FILE_EXPLORER),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/file_explorer))
++endif
++ifeq ($(CONFIG_LV_USE_FRAGMENT),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/fragment))
++endif
++ifeq ($(CONFIG_LV_USE_GRIDNAV),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/gridnav))
++endif
++ifeq ($(CONFIG_LV_USE_IME_PINYIN),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/ime))
++endif
++ifeq ($(CONFIG_LV_USE_IMGFONT),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/imgfont))
++endif
++ifeq ($(CONFIG_LV_USE_MONKEY),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/monkey))
++endif
++ifeq ($(CONFIG_LV_USE_OBSERVER),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/observer))
++endif
++ifeq ($(CONFIG_LV_USE_SNAPSHOT),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/snapshot))
++endif
++ifeq ($(CONFIG_LV_USE_SYSMON),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/sysmon))
++endif
++ifeq ($(CONFIG_LV_USE_VG_LITE_THORVG),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/others/vg_lite_tvg))
++endif
++
++ifeq ($(CONFIG_LV_USE_THEME_DEFAULT),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/themes/default))
++endif
++ifeq ($(CONFIG_LV_USE_THEME_MONO),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/themes/mono))
++endif
++ifeq ($(CONFIG_LV_USE_THEME_SIMPLE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/themes/simple))
++endif
++
++ifeq ($(CONFIG_LV_CALENDAR_CHINESE),)
++$(eval $(call LVGL_FILTER_OUT_FILE,src/widgets/calendar/lv_calendar_chinese.c))
++endif
++ifeq ($(CONFIG_LV_USE_LOTTIE),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/widgets/lottie))
++endif
++ifeq ($(CONFIG_LV_USE_OBJ_PROPERTY),)
++$(eval $(call LVGL_FILTER_OUT_DIR,src/widgets/property))
++endif
++
+ ifneq ($(CONFIG_LV_ASSERT_HANDLER_INCLUDE), "")
+ CFLAGS += "-DLV_ASSERT_HANDLER=ASSERT(0);"
+ endif
+diff --git a/mlearning/tflite-micro/Kconfig b/mlearning/tflite-micro/Kconfig
+index 359ea5819..da880d0ba 100644
+--- a/mlearning/tflite-micro/Kconfig
++++ b/mlearning/tflite-micro/Kconfig
+@@ -21,21 +21,75 @@
+ config TFLITEMICRO
+ 	bool "TFLiteMicro"
+ 	default n
+-	depends on SYSTEM_FLATBUFFERS && MATH_GEMMLOWP && MATH_KISSFFT && MATH_RUY
++	depends on MATH_GEMMLOWP && MATH_KISSFFT && MATH_RUY
++	select SYSTEM_FLATBUFFERS if !TFLITEMICRO_ESPRESSIF_ESP_NN
+ 
+ if TFLITEMICRO
+ config TFLITEMICRO_DEBUG
+ 	bool "Print tflite-micro's debug message"
+ 	default n
+ 
++config TFLITEMICRO_ESPRESSIF_ESP_NN
++	bool "Use Espressif esp-tflite-micro with ESP-NN kernels"
++	default n
++	depends on ARCH_CHIP_ESP32S3
++	---help---
++		Build the Espressif esp-tflite-micro fork and ESP-NN kernels
++		instead of the generic upstream TensorFlow Lite Micro source list.
++		This enables the ESP32-S3 vector-accelerated int8 kernels selected
++		by Espressif's ESP_NN path.
++
+ config TFLITEMICRO_TOOL
+ 	bool "tflite-micro cmdline tool"
+ 	default n
+ 
++config TFLITEMICRO_PROOF
++	bool "tflite-micro board proof"
++	default n
++	depends on TFLITEMICRO_ESPRESSIF_ESP_NN
++	depends on GRAPHICS_LVGL && LV_USE_NUTTX && LV_USE_NUTTX_LCD
++	---help---
++		Run the Espressif hello-world int8 model from flash and draw a
++		small LVGL proof screen showing the inference result.
++
++config TFLITEMICRO_MICWORD
++	bool "tflite-micro microphone word demo"
++	default n
++	depends on TFLITEMICRO_ESPRESSIF_ESP_NN
++	depends on AUDIO && AUDIO_ES7210 && AUDIO_FORMAT_PCM
++	depends on GRAPHICS_LVGL && LV_USE_NUTTX && LV_USE_NUTTX_LCD
++	---help---
++		Continuously listens to /dev/audio/pcm_in0, auto-captures a
++		short sample when the room level rises, runs the bundled
++		micro_speech yes/no TensorFlow Lite Micro model, and draws the
++		result on the LCD using LVGL.
++
+ config TFLITEMICRO_SYSLOG
+ 	bool "tflite-micro syslog backend"
+ 	default n
+ 
++if TFLITEMICRO_PROOF
++config TFLITEMICRO_PROOF_PRIORITY
++	int "tflite-micro proof priority"
++	default 100
++
++config TFLITEMICRO_PROOF_STACKSIZE
++	int "tflite-micro proof stacksize"
++	default 65536
++
++endif # TFLITEMICRO_PROOF
++
++if TFLITEMICRO_MICWORD
++config TFLITEMICRO_MICWORD_PRIORITY
++	int "tflite-micro microphone word priority"
++	default 100
++
++config TFLITEMICRO_MICWORD_STACKSIZE
++	int "tflite-micro microphone word stacksize"
++	default 98304
++
++endif # TFLITEMICRO_MICWORD
++
+ if TFLITEMICRO_SYSLOG
+ 
+ config TFLITEMICRO_SYSLOG_LEVEL
+diff --git a/mlearning/tflite-micro/Makefile b/mlearning/tflite-micro/Makefile
+index aba043805..6885a6951 100644
+--- a/mlearning/tflite-micro/Makefile
++++ b/mlearning/tflite-micro/Makefile
+@@ -27,26 +27,198 @@ CXXEXT       := .cc
+ CXXSRCS      :=
+ COMMON_FLAGS :=
+ TFLM_UNPACK  := tflite-micro
++
++ifeq ($(CONFIG_TFLITEMICRO_ESPRESSIF_ESP_NN),y)
++TFLM_VER     := 6dcc4ae70959f409bea6795f1cece5a273b4a7a4
++TFLM_URL     := https://github.com/espressif/esp-tflite-micro/archive/$(TFLM_VER).zip
++TFLM_ARCHIVE := esp-tflite-micro-$(TFLM_VER)
++ESP_NN_UNPACK := esp-nn
++ESP_NN_VER    := b859e50b9019a873f2c271ad51a005d18d1336aa
++ESP_NN_DIR    := $(APPDIR)/mlearning/tflite-micro/$(ESP_NN_UNPACK)
++else
+ TFLM_VER     := cfa4c91d1b36c37c7c104b9c664615e59f1abfe3
++TFLM_URL     := https://github.com/tensorflow/tflite-micro/archive/$(TFLM_VER).zip
++TFLM_ARCHIVE := tflite-micro-$(TFLM_VER)
++endif
++
+ TFLM_DIR     := $(APPDIR)/mlearning/tflite-micro/$(TFLM_UNPACK)
+ 
+ tflite-micro.zip:
+-	$(Q) curl -L https://github.com/tensorflow/tflite-micro/archive/$(TFLM_VER).zip -o tflite-micro.zip
++	$(Q) curl -L $(TFLM_URL) -o tflite-micro.zip
+ 	$(Q) unzip -o tflite-micro.zip
+-	$(Q) mv tflite-micro-$(TFLM_VER) $(TFLM_UNPACK)
++	$(Q) mv $(TFLM_ARCHIVE) $(TFLM_UNPACK)
++ifeq ($(CONFIG_TFLITEMICRO_ESPRESSIF_ESP_NN),y)
++	$(Q) patch -d $(TFLM_UNPACK) -p1 < esp-tflite-micro-nuttx.patch
++else
+ 	$(Q) patch -d $(TFLM_UNPACK) -p1 < tflite-micro.patch
+ 	$(Q) patch -d $(TFLM_UNPACK) -p1 < 0001-dequantize-int8.patch
+ 	$(Q) patch -d $(TFLM_UNPACK) -p1 < 0002-quantize-int8.patch
+ 	$(Q) patch -d $(TFLM_UNPACK) -p1 < 0003-mean-int8.patch
++endif
++
++esp-nn.zip:
++	$(Q) curl -L https://github.com/espressif/esp-nn/archive/$(ESP_NN_VER).zip -o esp-nn.zip
++	$(Q) unzip -o esp-nn.zip
++	$(Q) mv esp-nn-$(ESP_NN_VER) $(ESP_NN_UNPACK)
+ 
+ # Download and unpack tarball if no git repo found
+ ifeq ($(wildcard $(TFLM_UNPACK)/.git),)
++ifeq ($(CONFIG_TFLITEMICRO_ESPRESSIF_ESP_NN),y)
++context:: tflite-micro.zip esp-nn.zip
++else
+ context:: tflite-micro.zip
++endif
+ distclean::
+ 	$(call DELDIR, $(TFLM_UNPACK))
+ 	$(call DELFILE, tflite-micro.zip)
++ifeq ($(CONFIG_TFLITEMICRO_ESPRESSIF_ESP_NN),y)
++	$(call DELDIR, $(ESP_NN_UNPACK))
++	$(call DELFILE, esp-nn.zip)
++endif
+ endif
+ 
++ifeq ($(CONFIG_TFLITEMICRO_ESPRESSIF_ESP_NN),y)
++
++TFLITE_DIR             := $(TFLM_DIR)/tensorflow/lite
++TFMICRO_DIR            := $(TFLITE_DIR)/micro
++TFMICRO_FRONTEND_DIR   := $(TFLITE_DIR)/experimental/microfrontend/lib
++TFMICRO_KERNELS_DIR    := $(TFMICRO_DIR)/kernels
++COMPILER_MLIR_DIR      := $(TFLM_DIR)/tensorflow/compiler/mlir
++SIGNAL_DIR             := $(TFLM_DIR)/signal
++
++COMMON_FLAGS += ${INCDIR_PREFIX}$(TFLM_DIR)
++COMMON_FLAGS += ${INCDIR_PREFIX}$(TFLM_DIR)/third_party/gemmlowp
++COMMON_FLAGS += ${INCDIR_PREFIX}$(TFLM_DIR)/third_party/flatbuffers/include
++COMMON_FLAGS += ${INCDIR_PREFIX}$(TFLM_DIR)/third_party/kissfft
++COMMON_FLAGS += ${INCDIR_PREFIX}$(TFLM_DIR)/third_party/ruy
++COMMON_FLAGS += ${INCDIR_PREFIX}$(ESP_NN_DIR)/include
++COMMON_FLAGS += ${INCDIR_PREFIX}$(ESP_NN_DIR)/src/common
++COMMON_FLAGS += -DESP_NN
++COMMON_FLAGS += -DCONFIG_NN_OPTIMIZED
++COMMON_FLAGS += -DCONFIG_IDF_TARGET_ESP32S3
++COMMON_FLAGS += -DCONFIG_IDF_TARGET_ARCH_XTENSA=1
++COMMON_FLAGS += -DTF_LITE_DISABLE_X86_NEON
++COMMON_FLAGS += -DTF_LITE_STATIC_MEMORY
++COMMON_FLAGS += -Wno-double-promotion
++COMMON_FLAGS += -Wno-maybe-uninitialized
++COMMON_FLAGS += -Wno-missing-field-initializers
++COMMON_FLAGS += -Wno-shadow
++COMMON_FLAGS += -Wno-sign-compare
++COMMON_FLAGS += -Wno-strict-aliasing
++COMMON_FLAGS += -Wno-unused-function
++COMMON_FLAGS += -Wno-unused-parameter
++COMMON_FLAGS += -Wno-unused-variable
++COMMON_FLAGS += -Wno-vla
++ifneq ($(CONFIG_TFLITEMICRO_DEBUG),)
++COMMON_FLAGS += -DTF_LITE_SHOW_MEMORY_USE
++else
++COMMON_FLAGS += -DTF_LITE_STRIP_ERROR_STRINGS
++endif
++
++CXXSRCS += $(TFMICRO_DIR)/debug_log.cc
++CXXSRCS += $(TFMICRO_DIR)/esp/micro_time.cc
++CXXSRCS += $(TFMICRO_DIR)/flatbuffer_utils.cc
++CXXSRCS += $(TFMICRO_DIR)/memory_helpers.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_allocation_info.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_allocator.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_context.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_interpreter.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_interpreter_context.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_interpreter_graph.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_log.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_op_resolver.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_profiler.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_resource_variable.cc
++CXXSRCS += $(TFMICRO_DIR)/micro_utils.cc
++CXXSRCS += $(TFMICRO_DIR)/recording_micro_allocator.cc
++CXXSRCS += $(TFMICRO_DIR)/system_setup.cc
++CXXSRCS += $(wildcard $(TFMICRO_FRONTEND_DIR)/*.cc)
++CXXSRCS += $(wildcard $(TFMICRO_DIR)/tflite_bridge/*.cc)
++CXXSRCS += $(filter-out \
++  $(TFMICRO_KERNELS_DIR)/add.cc \
++  $(TFMICRO_KERNELS_DIR)/conv.cc \
++  $(TFMICRO_KERNELS_DIR)/depthwise_conv.cc \
++  $(TFMICRO_KERNELS_DIR)/fully_connected.cc \
++  $(TFMICRO_KERNELS_DIR)/mul.cc \
++  $(TFMICRO_KERNELS_DIR)/pooling.cc \
++  $(TFMICRO_KERNELS_DIR)/softmax.cc, \
++  $(wildcard $(TFMICRO_KERNELS_DIR)/*.cc))
++CXXSRCS += $(wildcard $(TFMICRO_KERNELS_DIR)/esp_nn/*.cc)
++CXXSRCS += $(wildcard $(SIGNAL_DIR)/micro/kernels/*.cc)
++CXXSRCS += $(wildcard $(SIGNAL_DIR)/src/*.cc)
++CXXSRCS += $(SIGNAL_DIR)/src/kiss_fft_wrappers/kiss_fft_float.cc
++CXXSRCS += $(SIGNAL_DIR)/src/kiss_fft_wrappers/kiss_fft_int16.cc
++CXXSRCS += $(SIGNAL_DIR)/src/kiss_fft_wrappers/kiss_fft_int32.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/kernel_util.cc
++CXXSRCS += $(TFLITE_DIR)/micro/memory_planner/greedy_memory_planner.cc
++CXXSRCS += $(TFLITE_DIR)/micro/memory_planner/linear_memory_planner.cc
++CXXSRCS += $(TFLITE_DIR)/micro/arena_allocator/non_persistent_arena_buffer_allocator.cc
++CXXSRCS += $(TFLITE_DIR)/micro/arena_allocator/persistent_arena_buffer_allocator.cc
++CXXSRCS += $(TFLITE_DIR)/micro/arena_allocator/recording_single_arena_buffer_allocator.cc
++CXXSRCS += $(TFLITE_DIR)/micro/arena_allocator/single_arena_buffer_allocator.cc
++CXXSRCS += $(TFLITE_DIR)/core/c/common.cc
++CXXSRCS += $(TFLITE_DIR)/core/api/flatbuffer_conversions.cc
++CXXSRCS += $(TFLITE_DIR)/core/api/tensor_utils.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/internal/common.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/internal/portable_tensor_utils.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/internal/quantization_util.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/internal/tensor_ctypes.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/internal/tensor_utils.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/internal/reference/comparisons.cc
++CXXSRCS += $(TFLITE_DIR)/kernels/internal/reference/portable_tensor_utils.cc
++CXXSRCS += $(COMPILER_MLIR_DIR)/lite/core/api/error_reporter.cc
++CXXSRCS += $(COMPILER_MLIR_DIR)/lite/schema/schema_utils.cc
++CXXSRCS := $(filter-out %test.cc, $(CXXSRCS))
++
++ifneq ($(CONFIG_TFLITEMICRO_SYSLOG),)
++  CXXSRCS := $(filter-out $(TFMICRO_DIR)/micro_log.cc, $(CXXSRCS))
++  CXXSRCS += $(wildcard $(CURDIR)/tflm_syslog.cc)
++endif
++
++CSRCS += $(wildcard $(TFMICRO_FRONTEND_DIR)/*.c)
++CSRCS += $(wildcard $(TFMICRO_DIR)/tflite_bridge/*.c)
++CSRCS += $(wildcard $(TFMICRO_KERNELS_DIR)/*.c)
++CSRCS += $(wildcard $(SIGNAL_DIR)/micro/kernels/*.c)
++CSRCS += $(wildcard $(SIGNAL_DIR)/src/*.c)
++CSRCS += $(ESP_NN_DIR)/src/activation_functions/esp_nn_relu_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/basic_math/esp_nn_add_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/basic_math/esp_nn_mul_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_conv_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_conv_esp32s3.c
++CSRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_conv_opt.c
++CSRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_opt.c
++CSRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s8_esp32s3.c
++CSRCS += $(ESP_NN_DIR)/src/fully_connected/esp_nn_fully_connected_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/pooling/esp_nn_avg_pool_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/pooling/esp_nn_max_pool_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/softmax/esp_nn_softmax_ansi.c
++CSRCS += $(ESP_NN_DIR)/src/softmax/esp_nn_softmax_opt.c
++
++ASRCS += $(ESP_NN_DIR)/src/common/esp_nn_common_functions_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/common/esp_nn_multiply_by_quantized_mult_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/common/esp_nn_multiply_by_quantized_mult_ver1_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/activation_functions/esp_nn_relu_s8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/basic_math/esp_nn_add_s8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/basic_math/esp_nn_mul_s8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_conv_s16_mult8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_conv_s8_mult8_1x1_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_conv_s16_mult4_1x1_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_conv_s8_filter_aligned_input_padded_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s8_mult1_3x3_padded_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s16_mult1_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s16_mult1_3x3_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s16_mult1_3x3_no_pad_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s16_mult8_3x3_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s16_mult4_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/convolution/esp_nn_depthwise_conv_s16_mult8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/fully_connected/esp_nn_fully_connected_s8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/fully_connected/esp_nn_fully_connected_per_ch_s8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/pooling/esp_nn_max_pool_s8_esp32s3.S
++ASRCS += $(ESP_NN_DIR)/src/pooling/esp_nn_avg_pool_s8_esp32s3.S
++
++else
++
+ COMMON_FLAGS += ${INCDIR_PREFIX}$(TFLM_DIR)
+ COMMON_FLAGS += ${INCDIR_PREFIX}$(APPDIR)/math/gemmlowp/gemmlowp
+ COMMON_FLAGS += ${INCDIR_PREFIX}$(APPDIR)/math/kissfft/kissfft
+@@ -106,11 +278,31 @@ endif
+ # extra hardware support.
+ -include $(TFLM_DIR)/tensorflow/lite/micro/nuttx/Makefile
+ 
++endif
++
+ ifneq ($(CONFIG_TFLITEMICRO_TOOL),)
+-MAINSRC   = tflm_tool.cc
+-PROGNAME  = tflm
+-PRIORITY  = $(CONFIG_TFLITEMICRO_TOOL_PRIORITY)
+-STACKSIZE = $(CONFIG_TFLITEMICRO_TOOL_STACKSIZE)
++MAINSRC   += tflm_tool.cc
++PROGNAME  += tflm
++PRIORITY  += $(CONFIG_TFLITEMICRO_TOOL_PRIORITY)
++STACKSIZE += $(CONFIG_TFLITEMICRO_TOOL_STACKSIZE)
++endif
++
++ifneq ($(CONFIG_TFLITEMICRO_PROOF),)
++CXXSRCS   += $(TFLM_DIR)/examples/hello_world/main/model.cc
++MAINSRC   += tflmproof_main.cc
++PROGNAME  += tflmproof
++PRIORITY  += $(CONFIG_TFLITEMICRO_PROOF_PRIORITY)
++STACKSIZE += $(CONFIG_TFLITEMICRO_PROOF_STACKSIZE)
++endif
++
++ifneq ($(CONFIG_TFLITEMICRO_MICWORD),)
++CXXSRCS   += micword_model.cc
++CXXSRCS   += $(TFLM_DIR)/examples/micro_speech/main/micro_features_generator.cc
++CXXSRCS   += $(TFLM_DIR)/examples/micro_speech/main/recognize_commands.cc
++MAINSRC   += micword_main.cc
++PROGNAME  += micword
++PRIORITY  += $(CONFIG_TFLITEMICRO_MICWORD_PRIORITY)
++STACKSIZE += $(CONFIG_TFLITEMICRO_MICWORD_STACKSIZE)
+ endif
+ 
+ CFLAGS   += ${COMMON_FLAGS}
+diff --git a/mlearning/tflite-micro/esp-tflite-micro-nuttx.patch b/mlearning/tflite-micro/esp-tflite-micro-nuttx.patch
+new file mode 100644
+index 000000000..0d5fbfc17
+--- /dev/null
++++ b/mlearning/tflite-micro/esp-tflite-micro-nuttx.patch
+@@ -0,0 +1,203 @@
++diff --git a/examples/micro_speech/main/micro_features_generator.cc b/examples/micro_speech/main/micro_features_generator.cc
++index c713ab8..d8f65b5 100644
++--- a/examples/micro_speech/main/micro_features_generator.cc
+++++ b/examples/micro_speech/main/micro_features_generator.cc
++@@ -15,9 +15,9 @@ limitations under the License.
++ 
++ #include "micro_features_generator.h"
++ 
+++#include <algorithm>
++ #include <cmath>
++ #include <cstring>
++-#include <esp_log.h>
++ #include "audio_preprocessor_int8_model_data.h"
++ #include "tensorflow/lite/schema/schema_generated.h"
++ #include "tensorflow/lite/micro/micro_log.h"
++diff --git a/tensorflow/lite/micro/esp/micro_time.cc b/tensorflow/lite/micro/esp/micro_time.cc
++index 62d5e34..05a0d6b 100644
++--- a/tensorflow/lite/micro/esp/micro_time.cc
+++++ b/tensorflow/lite/micro/esp/micro_time.cc
++@@ -13,13 +13,13 @@ See the License for the specific language governing permissions and
++ limitations under the License.
++ ==============================================================================*/
++ 
++-#include <esp_timer.h>
+++#include <time.h>
++ #include "tensorflow/lite/micro/micro_time.h"
++ 
++ namespace tflite {
++ 
++ uint32_t ticks_per_second() { return 1000000; }
++ 
++-uint32_t GetCurrentTimeTicks() { return esp_timer_get_time(); }
+++uint32_t GetCurrentTimeTicks() { return clock() * (1000000 / CLOCKS_PER_SEC); }
++ 
++ }  // namespace tflite
++diff --git a/tensorflow/lite/micro/kernels/esp_nn/depthwise_conv.cc b/tensorflow/lite/micro/kernels/esp_nn/depthwise_conv.cc
++index 33f293d..657e506 100644
++--- a/tensorflow/lite/micro/kernels/esp_nn/depthwise_conv.cc
+++++ b/tensorflow/lite/micro/kernels/esp_nn/depthwise_conv.cc
++@@ -28,6 +28,7 @@ limitations under the License.
++ 
++ #if ESP_NN
++ #include <esp_nn.h>
+++#include <esp_nn_ansi_headers.h>
++ #endif
++ 
++ long long dc_total_time = 0;
++@@ -110,7 +111,7 @@ inline void EvalQuantizedPerChannel(TfLiteContext* context, TfLiteNode* node,
++       scratch_buf = context->GetScratchBuffer(context, data.buffer_idx);
++     }
++ 
++-    esp_nn_set_depthwise_conv_scratch_buf(scratch_buf);
+++    esp_nn_set_depthwise_conv_scratch_buf_ansi(scratch_buf);
++ 
++     data_dims_t input_dims =  {
++                                 .width = input_width, .height = input_height,
++@@ -137,11 +138,14 @@ inline void EvalQuantizedPerChannel(TfLiteContext* context, TfLiteNode* node,
++                               };
++ 
++     for (int i_batch = 0; i_batch < batch_size; i_batch++) {
++-      esp_nn_depthwise_conv_s8(&input_dims, input_data + i_batch * input_size,
++-                               &filter_dims, tflite::micro::GetTensorData<int8_t>(filter),
++-                               tflite::micro::GetTensorData<int32_t>(bias),
++-                               &output_dims, output_data + i_batch * output_size,
++-                               &conv_params, &quant_data);
+++      esp_nn_depthwise_conv_s8_ansi(&input_dims,
+++                                    input_data + i_batch * input_size,
+++                                    &filter_dims,
+++                                    tflite::micro::GetTensorData<int8_t>(filter),
+++                                    tflite::micro::GetTensorData<int32_t>(bias),
+++                                    &output_dims,
+++                                    output_data + i_batch * output_size,
+++                                    &conv_params, &quant_data);
++     }
++   } else {
++     reference_integer_ops::DepthwiseConvPerChannel(
++@@ -275,7 +279,7 @@ TfLiteStatus Prepare(TfLiteContext* context, TfLiteNode* node) {
++                                       .dilation = {0, 0}, .activation = {-128, 127}
++                                     };
++ 
++-    int scratch_buf_size = esp_nn_get_depthwise_conv_scratch_size(
+++    int scratch_buf_size = esp_nn_get_depthwise_conv_scratch_size_ansi(
++         &input_dims, &filter_dims, &output_dims, &conv_params);
++     if (scratch_buf_size > 0) {
++       TF_LITE_ENSURE_STATUS(context->RequestScratchBufferInArena(
++@@ -312,7 +316,7 @@ TfLiteStatus Eval(TfLiteContext* context, TfLiteNode* node) {
++           ? tflite::micro::GetEvalInput(context, node, kDepthwiseConvBiasTensor)
++           : nullptr;
++ 
++-  long long start_time = esp_timer_get_time();
+++  long long start_time = 0;
++   switch (input->type) {  // Already know in/out types are same.
++     case kTfLiteFloat32: {
++       tflite::reference_ops::DepthwiseConv(
++@@ -407,7 +411,7 @@ TfLiteStatus Eval(TfLiteContext* context, TfLiteNode* node) {
++                   TfLiteTypeGetName(input->type), input->type);
++       return kTfLiteError;
++   }
++-  long long time_this_instance = esp_timer_get_time() - start_time;
+++  long long time_this_instance = 0;
++   dc_total_time += time_this_instance;
++   // printf("time this dc instance: %llu\n", time_this_instance / 1000);
++ 
++diff --git a/tensorflow/lite/micro/kernels/esp_nn/fully_connected.cc b/tensorflow/lite/micro/kernels/esp_nn/fully_connected.cc
++index fb31a7f..83112c0 100644
++--- a/tensorflow/lite/micro/kernels/esp_nn/fully_connected.cc
+++++ b/tensorflow/lite/micro/kernels/esp_nn/fully_connected.cc
++@@ -25,11 +25,13 @@ limitations under the License.
++ 
++ #if ESP_NN
++ #include <esp_nn.h>
+++#include <esp_nn_ansi_headers.h>
++ #endif
++ 
++ #include <esp_timer.h>
++ 
++ long long fc_total_time = 0;
+++long long fc_esp_nn_total_calls = 0;
++ 
++ namespace tflite {
++ namespace {
++@@ -115,7 +117,7 @@ TfLiteStatus FullyConnectedEval(TfLiteContext* context, TfLiteNode* node) {
++   const auto& data =
++       *(static_cast<const OpDataFullyConnected*>(node->user_data));
++ 
++-  long long start_time = esp_timer_get_time();
+++  long long start_time = 0;
++   // Checks in Prepare ensure input, output and filter types are all the same.
++   switch (input->type) {
++     case kTfLiteFloat32: {
++@@ -175,14 +177,16 @@ TfLiteStatus FullyConnectedEval(TfLiteContext* context, TfLiteNode* node) {
++             const int8_t *filter_data = tflite::micro::GetTensorData<int8_t>(filter);
++ 
++             for (int b = 0; b < batches; ++b) {
++-              esp_nn_fully_connected_per_ch_s8(input_data, -data.input_zero_point,
++-                                        accum_depth,
++-                                        filter_data, -data.filter_zero_point,
++-                                        bias_data, output_data, output_depth,
++-                                        data.output_zero_point,
++-                                        data.per_channel_output_shift, data.per_channel_output_multiplier,
++-                                        data.output_activation_min,
++-                                        data.output_activation_max);
+++              fc_esp_nn_total_calls++;
+++              esp_nn_fully_connected_per_ch_s8_ansi(
+++                input_data, -data.input_zero_point, accum_depth,
+++                filter_data, -data.filter_zero_point,
+++                bias_data, output_data, output_depth,
+++                data.output_zero_point,
+++                data.per_channel_output_shift,
+++                data.per_channel_output_multiplier,
+++                data.output_activation_min,
+++                data.output_activation_max);
++               input_data += accum_depth;
++               output_data += output_depth;
++             }
++@@ -222,14 +226,14 @@ TfLiteStatus FullyConnectedEval(TfLiteContext* context, TfLiteNode* node) {
++             const int8_t *filter_data = tflite::micro::GetTensorData<int8_t>(filter);
++ 
++             for (int b = 0; b < batches; ++b) {
++-              esp_nn_fully_connected_s8(input_data, -data.input_zero_point,
++-                                        accum_depth,
++-                                        filter_data, -data.filter_zero_point,
++-                                        bias_data, output_data, output_depth,
++-                                        data.output_zero_point,
++-                                        data.output_shift, data.output_multiplier,
++-                                        data.output_activation_min,
++-                                        data.output_activation_max);
+++              fc_esp_nn_total_calls++;
+++              esp_nn_fully_connected_s8_ansi(
+++                input_data, -data.input_zero_point, accum_depth,
+++                filter_data, -data.filter_zero_point,
+++                bias_data, output_data, output_depth,
+++                data.output_zero_point, data.output_shift,
+++                data.output_multiplier, data.output_activation_min,
+++                data.output_activation_max);
++               input_data += accum_depth;
++               output_data += output_depth;
++             }
++@@ -287,7 +291,7 @@ TfLiteStatus FullyConnectedEval(TfLiteContext* context, TfLiteNode* node) {
++       return kTfLiteError;
++     }
++   }
++-  fc_total_time += esp_timer_get_time() - start_time;
+++  fc_total_time += start_time;
++   return kTfLiteOk;
++ }
++ 
++diff --git a/esp_timer.h b/esp_timer.h
++new file mode 100644
++index 0000000..5267490
++--- /dev/null
+++++ b/esp_timer.h
++@@ -0,0 +1,10 @@
+++#pragma once
+++
+++#include <stdint.h>
+++#include <time.h>
+++
+++static inline int64_t esp_timer_get_time(void)
+++{
+++  return (int64_t)clock() * (1000000 / CLOCKS_PER_SEC);
+++}
+++
+diff --git a/mlearning/tflite-micro/tflm_tool.cc b/mlearning/tflite-micro/tflm_tool.cc
+index 8edcf45a4..19915c397 100644
+--- a/mlearning/tflite-micro/tflm_tool.cc
++++ b/mlearning/tflite-micro/tflm_tool.cc
+@@ -27,9 +27,15 @@
+ #include <unistd.h>
+ 
+ #include <cstdint>
+-#include <fstream>
++#include <cstdio>
++#include <cstdlib>
++#include <fcntl.h>
+ #include <memory>
++#include <sys/stat.h>
+ 
++#include <nuttx/config.h>
++
++#include "tensorflow/lite/c/common.h"
+ #include "tensorflow/lite/micro/micro_interpreter.h"
+ #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
+ #include "tensorflow/lite/micro/micro_profiler.h"
+@@ -41,15 +47,53 @@
+ static void usage(void)
+ {
+   printf("\nUtility to use tflite micro on nuttx.\n"
+-    "[ -C       ] Compile tflite model into c++ codes.\n"
+     "[ -E       ] Do once evaluation (for profiling).\n"
+     "[ -i <str> ] Readable model file path.\n"
+-    "[ -o <str> ] Writable c++ file path.\n"
+-    "[ -p <str> ] Prefix of compiled code.\n"
+     "[ -a <int> ] Arena size (mempool).\n"
+     "[ -h       ] Print this message.\n");
+ }
+ 
++static std::unique_ptr<uint8_t[]> load_model(FAR const char *path,
++                                             FAR size_t *model_size)
++{
++  struct stat st;
++  int fd;
++
++  fd = open(path, O_RDONLY);
++  if (fd < 0)
++    {
++      printf("Failed to open %s\n", path);
++      return nullptr;
++    }
++
++  if (fstat(fd, &st) < 0 || st.st_size <= 0)
++    {
++      printf("Failed to stat %s\n", path);
++      close(fd);
++      return nullptr;
++    }
++
++  std::unique_ptr<uint8_t[]> model(new uint8_t[st.st_size]);
++  size_t offset = 0;
++
++  while (offset < (size_t)st.st_size)
++    {
++      ssize_t nread = read(fd, model.get() + offset, st.st_size - offset);
++      if (nread <= 0)
++        {
++          printf("Failed to read %s\n", path);
++          close(fd);
++          return nullptr;
++        }
++
++      offset += nread;
++    }
++
++  close(fd);
++  *model_size = st.st_size;
++  return model;
++}
++
+ /****************************************************************************
+  * Public Functions
+  ****************************************************************************/
+@@ -57,32 +101,20 @@ static void usage(void)
+ extern "C" int main(int argc, FAR char* argv[])
+ {
+   const char* modelFileName = nullptr;
+-  const char* codeFileName = nullptr;
+-  const char* prefix = "NXAI";
+-  bool need_compile = false;
+   bool need_invoke = false;
+   int arenaSize = 1024 * 8;
+ 
+   int ch;
+-  while ((ch = getopt(argc, argv, "CEhi:o:p:a:")) != EOF)
++  while ((ch = getopt(argc, argv, "Ehi:a:")) != EOF)
+     {
+       switch (ch)
+         {
+-          case 'C':
+-            need_compile = true;
+-            break;
+           case 'E':
+             need_invoke = true;
+             break;
+-          case 'p':
+-            prefix = optarg;
+-            break;
+           case 'i':
+             modelFileName = optarg;
+             break;
+-          case 'o':
+-            codeFileName = optarg;
+-            break;
+           case 'a':
+             arenaSize = strtol(optarg, NULL, 0);
+             break;
+@@ -93,24 +125,32 @@ extern "C" int main(int argc, FAR char* argv[])
+         }
+     }
+ 
+-  if (!modelFileName || !codeFileName)
++  if (!modelFileName)
+     {
+       usage();
+       return -1;
+     }
+ 
+-  std::ifstream ifs(modelFileName, std::ios::binary);
+-  ifs.seekg(0, std::ios::end);
+-  size_t modelSize = ifs.tellg();
+-  std::unique_ptr<uint8_t[]> pModel(new uint8_t[modelSize]);
+-
+-  ifs.seekg(0, std::ios::beg);
+-  ifs.read(reinterpret_cast<char*>(pModel.get()), modelSize);
+-  ifs.close();
++  size_t modelSize;
++  std::unique_ptr<uint8_t[]> pModel = load_model(modelFileName, &modelSize);
++  if (pModel == nullptr)
++    {
++      return -1;
++    }
+ 
+   /* HACK: can change operators here. */
+ 
+   tflite::MicroMutableOpResolver<8> resolver;
++#ifdef CONFIG_TFLITEMICRO_ESPRESSIF_ESP_NN
++  resolver.AddConv2D();
++  resolver.AddMaxPool2D();
++  resolver.AddQuantize();
++  resolver.AddDequantize();
++  resolver.AddMean();
++  resolver.AddReshape();
++  resolver.AddFullyConnected();
++  resolver.AddSoftmax();
++#else
+   resolver.AddConv2D(tflite::Register_CONV_2D_INT8());
+   resolver.AddMaxPool2D(tflite::Register_MAX_POOL_2D_INT8());
+   resolver.AddQuantize(tflite::Register_QUANTIZE_FLOAT32_INT8());
+@@ -119,6 +159,7 @@ extern "C" int main(int argc, FAR char* argv[])
+   resolver.AddReshape();
+   resolver.AddFullyConnected(tflite::Register_FULLY_CONNECTED_INT8());
+   resolver.AddSoftmax(tflite::Register_SOFTMAX_INT8());
++#endif
+ 
+   std::unique_ptr<uint8_t[]> pArena(new uint8_t[arenaSize]);
+ 
+@@ -127,6 +168,12 @@ extern "C" int main(int argc, FAR char* argv[])
+     resolver, pArena.get(), arenaSize, nullptr,
+     reinterpret_cast<tflite::MicroProfilerInterface*>(&profiler));
+ 
++  if (interpreter.AllocateTensors() != kTfLiteOk)
++    {
++      printf("Failed to allocate tensors.\n");
++      return -1;
++    }
++
+   /* HACK: can add testcases here. */
+ 
+   if (need_invoke)
+@@ -136,17 +183,6 @@ extern "C" int main(int argc, FAR char* argv[])
+       profiler.LogTicksPerTagCsv();
+     }
+ 
+-  if (need_compile)
+-    {
+-#ifdef TFLITE_MODEL_COMPILER
+-      std::ofstream ofs(codeFileName);
+-      interpreter.Compile(ofs, prefix);
+-      ofs.close();
+-#else
+-      printf("Not supported compiling %s.\n", prefix);
+-#endif
+-    }
+-
+   printf("nxai done!\n");
+   return 0;
+-}
+\ No newline at end of file
++}
